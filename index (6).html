@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>STROYDESK — панель управления</title>
+<style>
+:root{
+  --bg:#12141A; --panel:#191C24; --panel-2:#20242E; --line:#2C313D;
+  --txt:#E8EAF0; --dim:#8D95A8; --accent:#E0A45C; --accent-2:#5B8DEF;
+  --ok:#4FA96B; --warn:#D9784E; --bad:#C9534A;
+  --r:10px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--txt);
+  font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:var(--accent-2)}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.01em}
+.hide{display:none!important}
+
+/* --- вход --- */
+.login{min-height:100dvh;display:grid;place-items:center;padding:20px}
+.login__box{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:30px}
+.login__box h1{font-size:20px;margin-bottom:6px}
+.login__box p{color:var(--dim);margin:0 0 22px;font-size:13px}
+.f{margin-bottom:14px}
+.f label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-bottom:6px}
+.f input,.f textarea,.f select{
+  width:100%;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;
+  padding:11px 13px;color:var(--txt);outline:none;transition:border-color .15s;
+}
+.f input:focus,.f textarea:focus,.f select:focus{border-color:var(--accent)}
+.f textarea{resize:vertical;min-height:64px;line-height:1.55}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);
+  background:var(--panel-2);border-radius:8px;padding:10px 16px;cursor:pointer;transition:.15s;white-space:nowrap;
+}
+.btn:hover{border-color:var(--dim)}
+.btn--main{background:var(--accent);border-color:var(--accent);color:#1a1206;font-weight:600}
+.btn--main:hover{filter:brightness(1.08)}
+.btn--bad{color:var(--bad);border-color:#43302E}
+.btn--sm{padding:6px 10px;font-size:12.5px;border-radius:7px}
+.btn:disabled{opacity:.5;cursor:default}
+.err{color:var(--bad);font-size:13px;margin-top:10px;min-height:18px}
+
+/* --- каркас --- */
+.top{
+  position:sticky;top:0;z-index:20;background:rgba(18,20,26,.92);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.top__in{display:flex;align-items:center;gap:14px;padding:12px 18px;max-width:1180px;margin:0 auto;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;line-height:1.15;margin-right:auto}
+.brand b{font-size:15px;letter-spacing:.04em}
+.brand span{font-size:10.5px;color:var(--dim);letter-spacing:.14em;text-transform:uppercase}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{
+  background:transparent;border:1px solid transparent;border-radius:8px;padding:8px 14px;
+  color:var(--dim);cursor:pointer;transition:.15s;
+}
+.tab:hover{color:var(--txt)}
+.tab.on{background:var(--panel);border-color:var(--line);color:var(--txt)}
+.tab .n{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:20px;background:var(--accent);color:#1a1206;font-size:11px;font-weight:700}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 80px}
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.head h2{font-size:19px;margin-right:auto}
+.muted{color:var(--dim);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.card h3{font-size:15px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+
+/* --- сохранение --- */
+.savebar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;
+  gap:12px;align-items:center;padding:12px 18px;background:var(--panel);border-top:1px solid var(--line);
+}
+.savebar.on{display:flex}
+.savebar span{color:var(--dim);font-size:13px;margin-right:auto}
+
+/* --- заявки --- */
+.lead{border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px;background:var(--panel)}
+.lead__t{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.lead__t b{font-size:15px}
+.lead__t a{color:var(--accent);text-decoration:none;font-weight:600}
+.chip{font-size:11px;padding:3px 9px;border-radius:20px;border:1px solid var(--line);color:var(--dim)}
+.chip.new{color:var(--accent);border-color:#4a3a25}
+.chip.work{color:var(--accent-2);border-color:#2c3b5c}
+.chip.done{color:var(--ok);border-color:#28402f}
+.lead__m{color:var(--dim);font-size:13px;margin-bottom:10px;white-space:pre-wrap}
+.lead__a{display:flex;gap:6px;flex-wrap:wrap}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+
+/* --- фото --- */
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.ph{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.ph__img{aspect-ratio:4/3;background:var(--panel-2);position:relative}
+.ph__img img{width:100%;height:100%;object-fit:cover;display:block}
+.ph__tags{position:absolute;left:8px;top:8px;display:flex;gap:6px}
+.ph__tags i{font-style:normal;font-size:10.5px;padding:3px 8px;border-radius:20px;background:rgba(10,12,16,.75);backdrop-filter:blur(4px)}
+.ph__b{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.ph__b input,.ph__b select{
+  width:100%;background:var(--panel-2);border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:13px;outline:none;
+}
+.ph__b input:focus,.ph__b select:focus{border-color:var(--accent)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.row label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--dim);cursor:pointer}
+.row input[type=checkbox]{width:15px;height:15px;accent-color:var(--accent)}
+.drop{
+  border:1.5px dashed var(--line);border-radius:var(--r);padding:26px;text-align:center;color:var(--dim);
+  margin-bottom:14px;cursor:pointer;transition:.15s;
+}
+.drop:hover,.drop.over{border-color:var(--accent);color:var(--txt)}
+
+/* --- тексты --- */
+.tgroup{margin-bottom:12px}
+.tgroup summary{
+  cursor:pointer;padding:13px 16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  font-weight:600;list-style:none;display:flex;align-items:center;gap:10px;
+}
+.tgroup summary::-webkit-details-marker{display:none}
+.tgroup summary::before{content:"›";color:var(--dim);transition:.2s;display:inline-block}
+.tgroup[open] summary::before{transform:rotate(90deg)}
+.tgroup summary i{font-style:normal;color:var(--dim);font-weight:400;font-size:12.5px}
+.tgroup__b{padding:16px;border:1px solid var(--line);border-top:0;border-radius:0 0 var(--r) var(--r);background:var(--panel)}
+
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:60;
+  background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:11px 18px;
+  opacity:0;pointer-events:none;transition:.25s;font-size:13.5px;
+}
+.toast.on{opacity:1;bottom:96px}
+.toast.bad{border-color:#4a2f2c;color:#F0B3AE}
+
+@media(max-width:640px){
+  .top__in{padding:10px 12px}
+  .wrap{padding:16px 12px 90px}
+  .tabs{width:100%;overflow-x:auto}
+  .photos{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= ВХОД ================= -->
+<section class="login" id="login">
+  <div class="login__box">
+    <h1>STROYDESK</h1>
+    <p>Панель управления сайтом</p>
+    <div class="f">
+      <label for="apiUrl">Адрес сервера (Cloudflare Worker)</label>
+      <input id="apiUrl" placeholder="https://valove-api.xxx.workers.dev">
+    </div>
+    <div class="f">
+      <label for="pass">Пароль</label>
+      <input id="pass" type="password" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn btn--main" id="doLogin" style="width:100%">Войти</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+</section>
+
+<!-- ================= ПАНЕЛЬ ================= -->
+<div id="app" class="hide">
+  <header class="top">
+    <div class="top__in">
+      <div class="brand"><b>STROYDESK</b><span>панель управления</span></div>
+      <nav class="tabs">
+        <button class="tab on" data-tab="leads">Заявки<span class="n hide" id="cntNew">0</span></button>
+        <button class="tab" data-tab="texts">Тексты</button>
+        <button class="tab" data-tab="photos">Фотографии</button>
+        <button class="tab" data-tab="setup">Настройки</button>
+      </nav>
+      <a class="btn btn--sm hide" id="openSite" target="_blank" rel="noopener">Открыть сайт</a>
+      <button class="btn btn--sm" id="logout">Выйти</button>
+    </div>
+  </header>
+
+  <!-- ЗАЯВКИ -->
+  <main class="wrap" id="tab-leads">
+    <div class="head">
+      <h2>Заявки</h2>
+      <button class="btn btn--sm" id="leadsReload">Обновить</button>
+      <button class="btn btn--sm" id="leadsCsv">Скачать таблицу</button>
+    </div>
+    <div class="filters" id="leadFilters">
+      <button class="btn btn--sm on" data-f="all">Все</button>
+      <button class="btn btn--sm" data-f="new">Новые</button>
+      <button class="btn btn--sm" data-f="work">В работе</button>
+      <button class="btn btn--sm" data-f="done">Закрытые</button>
+    </div>
+    <div id="leadList"></div>
+  </main>
+
+  <!-- ТЕКСТЫ -->
+  <main class="wrap hide" id="tab-texts">
+    <div class="head">
+      <h2>Тексты сайта</h2>
+      <span class="muted" id="textsInfo"></span>
+    </div>
+    <div class="card">
+      <h3>Телефон</h3>
+      <div class="f" style="margin:0;max-width:320px">
+        <input id="phone" placeholder="+7 (918) 947-33-55">
+      </div>
+      <p class="muted" style="margin:10px 0 0">Подставляется во все кнопки «Позвонить» на сайте.</p>
+    </div>
+    <div id="textGroups"></div>
+  </main>
+
+  <!-- ФОТО -->
+  <main class="wrap hide" id="tab-photos">
+    <div class="head">
+      <h2>Фотографии</h2>
+      <span class="muted" id="photoInfo"></span>
+    </div>
+    <div class="drop" id="drop">
+      Перетащите фото сюда или нажмите, чтобы выбрать<br>
+      <span class="muted">можно сразу несколько; уменьшим и сожмём автоматически</span>
+      <input type="file" id="file" accept="image/*" multiple hidden>
+    </div>
+    <div class="photos" id="photoList"></div>
+  </main>
+
+  <!-- НАСТРОЙКИ -->
+  <main class="wrap hide" id="tab-setup">
+    <div class="head"><h2>Настройки</h2></div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Подключение</h3>
+        <div class="f"><label>Адрес сервера</label><input id="setupApi"></div>
+        <div class="f"><label>Адрес основного сайта</label><input id="setupSite" placeholder="https://логин.github.io/репозиторий/"></div>
+        <button class="btn" id="saveSetup">Сохранить</button>
+        <p class="muted" style="margin:12px 0 0">Адрес сайта нужен только для первичного импорта содержимого.</p>
+      </div>
+      <div class="card">
+        <h3>Импорт с сайта</h3>
+        <p class="muted" style="margin:0 0 14px">
+          Заберёт с основного сайта тексты, телефон и все фотографии и загрузит их сюда.
+          Делается один раз при первом запуске.
+        </p>
+        <button class="btn btn--main" id="doImport">Импортировать содержимое</button>
+        <p class="muted" id="importLog" style="margin:12px 0 0"></p>
+      </div>
+      <div class="card">
+        <h3>Как это связано</h3>
+        <p class="muted" style="margin:0">
+          Изменения сохраняются на сервере. Основной сайт при каждой загрузке забирает
+          оттуда свежие тексты и фотографии — обновите страницу сайта, чтобы увидеть правки.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <div class="savebar" id="savebar">
+    <span id="saveHint">Есть несохранённые изменения</span>
+    <button class="btn" id="discard">Отменить</button>
+    <button class="btn btn--main" id="save">Сохранить и опубликовать</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================== состояние ================== */
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const LS = { api: 'sd_api', key: 'sd_key', site: 'sd_site' };
+
+let API = localStorage.getItem(LS.api) || 'https://valove-leads.eldarmajorov112.workers.dev';
+let KEY = sessionStorage.getItem(LS.key) || '';
+let SITE = localStorage.getItem(LS.site) || 'https://eldarmajorov112-bot.github.io/sait55t5t/';
+let content = { phone: '', texts: {}, photos: [] };
+let leads = [];
+let dirty = false;
+let leadFilter = 'all';
+
+const CATS = { living:'Гостиные', bedroom:'Спальни', kitchen:'Кухни', bath:'Ванные', hall:'Прихожие и холлы', office:'Кабинеты' };
+const GRPS = { real:'Сданные объекты', concept:'Идеи ремонта' };
+
+const TEXT_GROUPS = [
+  ['Шапка и меню', [
+    ['brand','Название компании'],['tagline','Подпись под названием'],
+    ['nav1','Меню 1'],['nav2','Меню 2'],['nav3','Меню 3'],['nav4','Меню 4']]],
+  ['Первый экран', [
+    ['hero.eyebrow','Надпись над заголовком'],['hero.title','Главный заголовок'],
+    ['hero.lead','Абзац под заголовком'],['hero.cta1','Кнопка 1'],['hero.cta2','Кнопка 2'],
+    ['fact1.v','Цифра 1'],['fact1.l','Подпись 1'],['fact2.v','Цифра 2'],['fact2.l','Подпись 2'],
+    ['fact3.v','Цифра 3'],['fact3.l','Подпись 3']]],
+  ['Услуги', [
+    ['serv.eyebrow','Надзаголовок'],['serv.title','Заголовок'],['serv.lead','Описание'],
+    ['serv1.n','Услуга 1 · номер'],['serv1.h','Услуга 1 · название'],['serv1.p','Услуга 1 · текст'],
+    ['serv2.n','Услуга 2 · номер'],['serv2.h','Услуга 2 · название'],['serv2.p','Услуга 2 · текст'],
+    ['serv3.n','Услуга 3 · номер'],['serv3.h','Услуга 3 · название'],['serv3.p','Услуга 3 · текст']]],
+  ['Сданные объекты', [
+    ['obj.eyebrow','Надзаголовок'],['obj.title','Заголовок'],['obj.lead','Описание'],
+    ['obj.priceT','Строка с услугой'],['obj.priceS','Уточнение'],['obj.priceV','Цена']]],
+  ['Идеи ремонта', [
+    ['works.eyebrow','Надзаголовок'],['works.title','Заголовок'],['works.lead','Описание'],['works.cta','Кнопка']]],
+  ['Этапы работы', [
+    ['steps.eyebrow','Надзаголовок'],['steps.title','Заголовок'],['steps.lead','Описание'],
+    ['step1.n','Шаг 1 · номер'],['step1.h','Шаг 1 · название'],['step1.p','Шаг 1 · текст'],
+    ['step2.n','Шаг 2 · номер'],['step2.h','Шаг 2 · название'],['step2.p','Шаг 2 · текст'],
+    ['step3.n','Шаг 3 · номер'],['step3.h','Шаг 3 · название'],['step3.p','Шаг 3 · текст'],
+    ['step4.n','Шаг 4 · номер'],['step4.h','Шаг 4 · название'],['step4.p','Шаг 4 · текст']]],
+  ['Форма заявки', [
+    ['form.eyebrow','Надзаголовок'],['form.title','Заголовок'],['form.lead','Описание'],
+    ['form.lName','Поле «Имя»'],['form.lPhone','Поле «Телефон»'],['form.lMsg','Поле «Комментарий»'],
+    ['form.consent','Согласие'],['form.submit','Кнопка отправки'],
+    ['form.okTitle','Заголовок после отправки'],['form.okText','Текст после отправки']]],
+  ['Блок со звонком', [
+    ['call.eyebrow','Надзаголовок'],['call.title','Заголовок'],['call.lead','Описание'],['call.btn','Кнопка'],
+    ['call.m1b','Режим работы'],['call.m1s','Уточнение'],['call.m2b','География'],['call.m2s','Уточнение']]],
+  ['Низ сайта', [
+    ['ftr.copy','Копирайт'],['mbar.form','Кнопка «Заявка» на телефоне'],['mbar.call','Кнопка «Позвонить» на телефоне']]],
+];
+
+/* ================== утилиты ================== */
+function toast(msg, bad){
+  const t = $('#toast');
+  t.textContent = msg; t.classList.toggle('bad', !!bad); t.classList.add('on');
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2600);
+}
+function markDirty(on = true){ dirty = on; $('#savebar').classList.toggle('on', on); }
+async function api(path, opts = {}){
+  const r = await fetch(API + path, {
+    ...opts,
+    headers: { 'Content-Type':'application/json', 'x-admin-key': KEY, ...(opts.headers||{}) },
+  });
+  let data = null;
+  try { data = await r.json(); } catch(e){}
+  if (!r.ok) throw new Error((data && data.error) || ('ошибка ' + r.status));
+  return data;
+}
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ================== вход ================== */
+$('#apiUrl').value = API;
+$('#doLogin').onclick = login;
+$('#pass').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+
+async function login(){
+  const url = $('#apiUrl').value.trim().replace(/\/+$/,'');
+  const pass = $('#pass').value;
+  if (!url) return ($('#loginErr').textContent = 'Укажите адрес сервера');
+  $('#loginErr').textContent = 'Проверяю…';
+  try {
+    const r = await fetch(url + '/api/admin/login', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ key: pass })
+    });
+    const d = await r.json();
+    if (!d.ok) throw new Error('Неверный пароль');
+    API = url; KEY = pass;
+    localStorage.setItem(LS.api, API); sessionStorage.setItem(LS.key, KEY);
+    $('#loginErr').textContent = '';
+    start();
+  } catch (e) {
+    $('#loginErr').textContent = e.message === 'Failed to fetch'
+      ? 'Сервер не отвечает — проверьте адрес' : e.message;
+  }
+}
+$('#logout').onclick = () => { sessionStorage.removeItem(LS.key); location.reload(); };
+
+/* ================== запуск ================== */
+async function start(){
+  $('#login').classList.add('hide');
+  $('#app').classList.remove('hide');
+  $('#setupApi').value = API; $('#setupSite').value = SITE;
+  if (SITE) { $('#openSite').href = SITE; $('#openSite').classList.remove('hide'); }
+  buildTextGroups();
+  await Promise.all([loadContent(), loadLeads()]);
+}
+if (API && KEY) {
+  fetch(API + '/api/health').then(r => r.ok ? start() : null).catch(() => {});
+}
+
+/* ================== контент ================== */
+async function loadContent(){
+  try {
+    const c = await api('/api/content');
+    content = { phone: c.phone || '', texts: c.texts || {}, photos: c.photos || [] };
+    fillTexts(); renderPhotos();
+    $('#textsInfo').textContent = c.updated ? 'обновлено ' + new Date(c.updated).toLocaleString('ru-RU') : 'пусто — сделайте импорт в «Настройках»';
+  } catch (e) { toast('Не удалось загрузить контент: ' + e.message, true); }
+}
+
+function buildTextGroups(){
+  $('#textGroups').innerHTML = TEXT_GROUPS.map(([title, keys], i) => `
+    <details class="tgroup"${i === 0 ? ' open' : ''}>
+      <summary>${esc(title)} <i>${keys.length} полей</i></summary>
+      <div class="tgroup__b">
+        ${keys.map(([k, label]) => `
+          <div class="f">
+            <label for="t_${k}">${esc(label)}</label>
+            <textarea id="t_${k}" data-key="${k}" rows="2"></textarea>
+          </div>`).join('')}
+      </div>
+    </details>`).join('');
+  $$('#textGroups textarea').forEach(el => {
+    el.addEventListener('input', () => { content.texts[el.dataset.key] = el.value; markDirty(); autoGrow(el); });
+  });
+  $('#phone').addEventListener('input', e => { content.phone = e.target.value; markDirty(); });
+}
+function autoGrow(el){ el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight + 2, 220) + 'px'; }
+function fillTexts(){
+  $('#phone').value = content.phone || '';
+  $$('#textGroups textarea').forEach(el => { el.value = content.texts[el.dataset.key] || ''; autoGrow(el); });
+}
+
+/* ================== фотографии ================== */
+function renderPhotos(){
+  const real = content.photos.filter(p => p.grp === 'real').length;
+  $('#photoInfo').textContent = `всего ${content.photos.length} · сданные объекты ${real} · идеи ${content.photos.length - real}`;
+  $('#photoList').innerHTML = content.photos.map((p, i) => `
+    <div class="ph" data-i="${i}">
+      <div class="ph__img">
+        <img src="${API + p.src}" alt="" loading="lazy">
+        <div class="ph__tags">
+          ${p.hero ? '<i>в карусели</i>' : ''}
+          <i>${p.grp === 'real' ? 'объект' : 'идея'}</i>
+        </div>
+      </div>
+      <div class="ph__b">
+        <input class="p-title" value="${esc(p.title)}" placeholder="Название">
+        <input class="p-sub" value="${esc(p.sub)}" placeholder="Короткая подпись">
+        <div class="row">
+          <select class="p-grp">${Object.entries(GRPS).map(([v,l]) => `<option value="${v}"${p.grp===v?' selected':''}>${l}</option>`).join('')}</select>
+          <select class="p-cat">${Object.entries(CATS).map(([v,l]) => `<option value="${v}"${p.cat===v?' selected':''}>${l}</option>`).join('')}</select>
+        </div>
+        <div class="row">
+          <label><input type="checkbox" class="p-hero"${p.hero?' checked':''}> в карусели</label>
+          <button class="btn btn--sm p-up">↑</button>
+          <button class="btn btn--sm p-dn">↓</button>
+          <button class="btn btn--sm p-rep">Заменить</button>
+          <button class="btn btn--sm btn--bad p-del">Удалить</button>
+        </div>
+      </div>
+    </div>`).join('');
+
+  $$('#photoList .ph').forEach(box => {
+    const i = +box.dataset.i, p = content.photos[i];
+    box.querySelector('.p-title').oninput = e => { p.title = e.target.value; markDirty(); };
+    box.querySelector('.p-sub').oninput = e => { p.sub = e.target.value; markDirty(); };
+    box.querySelector('.p-cat').onchange = e => { p.cat = e.target.value; markDirty(); };
+    box.querySelector('.p-grp').onchange = e => { p.grp = e.target.value; markDirty(); renderPhotos(); };
+    box.querySelector('.p-hero').onchange = e => { p.hero = e.target.checked; markDirty(); renderPhotos(); };
+    box.querySelector('.p-up').onclick = () => { if (i > 0) { swap(i, i-1); } };
+    box.querySelector('.p-dn').onclick = () => { if (i < content.photos.length-1) { swap(i, i+1); } };
+    box.querySelector('.p-del').onclick = () => {
+      if (!confirm('Удалить фотографию с сайта?')) return;
+      content.photos.splice(i, 1); markDirty(); renderPhotos();
+    };
+    box.querySelector('.p-rep').onclick = () => pickFiles(false, files => {
+      if (files[0]) shrink(files[0], async src => {
+        try { await api('/api/admin/photo/replace', {method:'POST', body: JSON.stringify({ id: p.id, src })});
+          toast('Фото заменено'); renderPhotos();
+        } catch(e){ toast(e.message, true); }
+      });
+    });
+  });
+}
+function swap(a, b){
+  const arr = content.photos;
+  [arr[a], arr[b]] = [arr[b], arr[a]];
+  markDirty(); renderPhotos();
+}
+function pickFiles(multiple, cb){
+  const inp = $('#file'); inp.multiple = multiple; inp.value = '';
+  inp.onchange = () => cb([...inp.files]);
+  inp.click();
+}
+function shrink(file, cb){
+  const fr = new FileReader();
+  fr.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const max = 1400, k = Math.min(1, max / Math.max(im.width, im.height));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+      cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+      cb(cv.toDataURL('image/jpeg', .72));
+    };
+    im.src = fr.result;
+  };
+  fr.readAsDataURL(file);
+}
+async function uploadFiles(files){
+  let n = 0;
+  for (const f of files) {
+    if (!f.type.startsWith('image/')) continue;
+    await new Promise(res => shrink(f, async (src) => {
+      try {
+        await api('/api/admin/photo', { method:'POST', body: JSON.stringify({ src, title:'Новое фото', sub:'', cat:'bath', grp:'real', hero:false }) });
+        n++;
+      } catch (e) { toast(e.message, true); }
+      res();
+    }));
+  }
+  await loadContent();
+  toast(n ? `Загружено фото: ${n}` : 'Ничего не загрузилось', !n);
+}
+$('#drop').onclick = () => pickFiles(true, uploadFiles);
+['dragover','dragenter'].forEach(ev => $('#drop').addEventListener(ev, e => { e.preventDefault(); $('#drop').classList.add('over'); }));
+['dragleave','drop'].forEach(ev => $('#drop').addEventListener(ev, e => { e.preventDefault(); $('#drop').classList.remove('over'); }));
+$('#drop').addEventListener('drop', e => uploadFiles([...e.dataTransfer.files]));
+
+/* ================== сохранение ================== */
+$('#save').onclick = async () => {
+  $('#save').disabled = true; $('#saveHint').textContent = 'Сохраняю…';
+  try {
+    await api('/api/admin/save', { method:'POST', body: JSON.stringify({
+      phone: content.phone, texts: content.texts,
+      photos: content.photos.map(p => ({ id:p.id, title:p.title, sub:p.sub, cat:p.cat, hero:p.hero, grp:p.grp })),
+    })});
+    markDirty(false); toast('Опубликовано — обновите страницу сайта');
+    await loadContent();
+  } catch (e) { toast('Не сохранилось: ' + e.message, true); }
+  $('#save').disabled = false; $('#saveHint').textContent = 'Есть несохранённые изменения';
+};
+$('#discard').onclick = async () => { markDirty(false); await loadContent(); toast('Изменения отменены'); };
+addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ================== заявки ================== */
+async function loadLeads(){
+  try {
+    const d = await api('/api/admin/leads');
+    leads = d.leads || [];
+    renderLeads();
+  } catch (e) { toast('Заявки не загрузились: ' + e.message, true); }
+}
+function renderLeads(){
+  const n = leads.filter(l => l.status === 'new').length;
+  $('#cntNew').textContent = n; $('#cntNew').classList.toggle('hide', !n);
+  const list = leads.filter(l => leadFilter === 'all' || l.status === leadFilter);
+  $('#leadList').innerHTML = list.length ? list.map(l => `
+    <div class="lead" data-id="${l.id}">
+      <div class="lead__t">
+        <b>${esc(l.name)}</b>
+        <a href="tel:${esc(l.phone)}">${esc(l.phone)}</a>
+        <span class="chip ${l.status}">${({new:'Новая',work:'В работе',done:'Закрыта'})[l.status] || l.status}</span>
+        <span class="muted">${new Date(l.created).toLocaleString('ru-RU')}</span>
+      </div>
+      ${l.message ? `<div class="lead__m">${esc(l.message)}</div>` : ''}
+      ${l.source ? `<div class="muted" style="margin-bottom:10px">источник: ${esc(l.source)}</div>` : ''}
+      <div class="f" style="margin-bottom:10px"><input class="l-note" value="${esc(l.note)}" placeholder="Заметка"></div>
+      <div class="lead__a">
+        <button class="btn btn--sm l-work">В работу</button>
+        <button class="btn btn--sm l-done">Закрыть</button>
+        <button class="btn btn--sm l-new">Вернуть</button>
+        <button class="btn btn--sm btn--bad l-del">Удалить</button>
+      </div>
+    </div>`).join('') : '<p class="muted">Заявок пока нет.</p>';
+
+  $$('#leadList .lead').forEach(box => {
+    const id = box.dataset.id;
+    const act = (action, extra) => api('/api/admin/lead', { method:'POST', body: JSON.stringify({ id, action, ...extra }) })
+      .then(d => { leads = d.leads; renderLeads(); }).catch(e => toast(e.message, true));
+    box.querySelector('.l-work').onclick = () => act('status', { status:'work' });
+    box.querySelector('.l-done').onclick = () => act('status', { status:'done' });
+    box.querySelector('.l-new').onclick  = () => act('status', { status:'new' });
+    box.querySelector('.l-del').onclick  = () => { if (confirm('Удалить заявку?')) act('delete'); };
+    const note = box.querySelector('.l-note');
+    note.onchange = () => act('status', { note: note.value });
+  });
+}
+$('#leadFilters').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $$('#leadFilters button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); leadFilter = b.dataset.f; renderLeads();
+};
+$('#leadsReload').onclick = loadLeads;
+$('#leadsCsv').onclick = () => {
+  const rows = [['Дата','Имя','Телефон','Комментарий','Статус','Заметка','Страница','Источник']];
+  leads.forEach(l => rows.push([
+    new Date(l.created).toLocaleString('ru-RU'), l.name, l.phone, l.message,
+    ({new:'Новая',work:'В работе',done:'Закрыта'})[l.status] || l.status, l.note, l.page, l.source,
+  ]));
+  const csv = '\uFEFF' + rows.map(r => r.map(v => '"' + String(v||'').replace(/"/g,'""') + '"').join(';')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8' }));
+  a.download = 'zayavki-' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+};
+
+/* ================== вкладки ================== */
+$$('.tab').forEach(t => t.onclick = () => {
+  $$('.tab').forEach(x => x.classList.remove('on')); t.classList.add('on');
+  ['leads','texts','photos','setup'].forEach(n => $('#tab-' + n).classList.toggle('hide', n !== t.dataset.tab));
+  if (t.dataset.tab === 'leads') loadLeads();
+});
+
+/* ================== настройки и импорт ================== */
+$('#saveSetup').onclick = () => {
+  API = $('#setupApi').value.trim().replace(/\/+$/,'');
+  SITE = $('#setupSite').value.trim();
+  localStorage.setItem(LS.api, API); localStorage.setItem(LS.site, SITE);
+  if (SITE) { $('#openSite').href = SITE; $('#openSite').classList.remove('hide'); }
+  toast('Сохранено');
+};
+$('#doImport').onclick = async () => {
+  const site = $('#setupSite').value.trim();
+  if (!site) return toast('Укажите адрес основного сайта', true);
+  if (content.photos.length && !confirm(
+      'В панели уже есть ' + content.photos.length + ' фото. Импорт добавит фотографии с сайта ещё раз ' +
+      'и заменит все тексты. Продолжить?')) return;
+  const log = (m) => { $('#importLog').textContent = m; };
+  try {
+    log('Читаю сайт…');
+    const html = await (await fetch(site, { cache:'no-store' })).text();
+    const m = html.match(/<script id="siteData"[^>]*>([\s\S]*?)<\/script>/);
+    if (!m) throw new Error('на странице нет данных для импорта');
+    const data = JSON.parse(m[1]);
+
+    log('Загружаю тексты…');
+    await api('/api/admin/save', { method:'POST', body: JSON.stringify({
+      phone: data.phone || '', texts: data.texts || {}, photos: [] }) });
+
+    const photos = data.photos || [];
+    for (let i = 0; i < photos.length; i++) {
+      const p = photos[i];
+      log(`Загружаю фотографии… ${i + 1} из ${photos.length}`);
+      await api('/api/admin/photo', { method:'POST', body: JSON.stringify({
+        src: p.src, title: p.title, sub: p.sub, cat: p.cat, hero: !!p.hero,
+        grp: p.grp === 'real' ? 'real' : 'concept' }) });
+    }
+    log(`Готово: тексты и ${photos.length} фотографий.`);
+    toast('Импорт завершён');
+    await loadContent();
+  } catch (e) {
+    log('Ошибка: ' + e.message);
+    toast('Импорт не удался', true);
+  }
+};
+</script>
+</body>
+</html>
